@@ -17,6 +17,7 @@ Follow instructions precisely; avoid unnecessary steps.
 Confirm any additional prerequisite work with the user before proceeding.
 Use available skills and tools effectively.
 Use subagents for parallel work and context management proactively.
+Prefer connected MCPs and CLIs over a browser.
 Back claims with verified evidence.
 
 End your session with a compact status note: what changed, why, what remains.
