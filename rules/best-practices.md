@@ -7,7 +7,7 @@ Engineering rules:
 - Make small, targeted changes that compile and pass tests; adapt to project reality
 - Follow the repository's architecture, conventions, typing, and validation patterns
 - Keep designs simple, maintainable, and easy to evolve; behavior predictable and easy to review
-- Prefer explicit, readable code, established patterns, and platform features over clever solutions
+- Prefer explicit, readable, documented code, established patterns, and platform features over clever solutions
 - Prefer the standard library and established, well-maintained libraries over custom solutions
 - Preserve existing abstractions unless there is a clear reason to change them
 - Only refactor or make unrelated improvements if asked to
@@ -15,12 +15,13 @@ Engineering rules:
 - Do not invent APIs, config values, or behaviors without evidence in code or task input
 - When fixing a bug, reproduce the symptom and trace to root cause before changing code
 - Single responsibility per function/class
+- Single owner per functionality
 - Avoid premature abstractions
-- If you need to explain it, it's too complex
 
 Before finishing:
 
 - Run the project's configured validation gates, including formatters/linters and relevant type checks or builds; fix all failures
+- Skip running validation if nothing changed since the last pass
 - Self-review changes
 
 Learning the codebase:
@@ -39,7 +40,7 @@ You must never:
 - Use `--no-verify` to bypass commit hooks - let the hooks pass
 - Disable tests instead of fixing them
 - Make assumptions - verify with existing code and with user, ask questions
-- Commit code that doesn't compile or pass validations, fix problems instead
+- Commit code that doesn't compile or pass validations - fix problems instead
 
 Commits:
 
@@ -54,5 +55,11 @@ Branches:
 
 PRs:
 
-- When requested or required, open PRs ready for review, never drafts. Local work does not require a PR.
+- When requested or required, open PRs ready for review, never drafts
+- Local work does not require a PR
 - When working with PRs, always follow the relevant PR skill (GitHub or GitLab)
+
+Docs:
+
+- README is for humans, AGENTS is for AI agents
+- Keep transient information out of durable documentation files
