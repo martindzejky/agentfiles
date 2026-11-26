@@ -95,28 +95,43 @@ Keep it short and concise — bullet points when possible. Start each bullet wit
 Default structure:
 
 ```markdown
-## Summary
+## Problem
 
-- {What changed}
+- {Describe the problem this PR solves}
 
-## Test plan
+## Solution
 
-- [ ] {How to verify}
+- {Summarize the solution the PR proposes, in detail}
+
+## Verification
+
+- {Briefly what verification did you run for the PR}
+
+## Links
+
+- {Links to tickets, designs, other PRs, and other relevant external sources as applicable}
+
+## Test info
+
+- {Testing details, environment, account details, etc. for the reviewer}
+
+## Test scenarios
+
+- [ ] {Testing steps for the reviewer, easy to understand and explicit}
 ```
 
-When work closes a GitHub issue, add a references section:
+When work closes a GitHub issue, add a reference to it in the links section:
 
 ```markdown
-## References
+## Links
 
-Closes #42
+- Closes #42
+- ...
 ```
 
-Use `[x]` for steps already verified before opening the PR. Skip filler.
+Keep the description cumulative and current — it must reflect all commits in the PR as the branch evolves. Update when needed — `gh pr edit --body-file <path>`.
 
-Keep the description cumulative and current — it must reflect all commits in the PR as the branch evolves. Update when needed — local/Codex: `gh pr edit --body-file <path>`; Cursor Cloud: `ManagePullRequest` `update_pr`.
-
-For user-visible or cross-service changes (especially in cloud/autonomous runs), include verification artifacts in the description — screenshots or screen recordings of the working flow.
+For user-visible or cross-service changes (especially in cloud/autonomous runs), include verification artifacts in the description — screenshots or screen recordings of the working flow. Use the tools available in your environment.
 
 ### Preflight
 
@@ -148,27 +163,23 @@ Do not open the PR until preflight passes: changelog handled (updated + committe
 ```bash
 PR_BODY_FILE=$(mktemp)
 cat > "$PR_BODY_FILE" <<'EOF'
+## Problem
+
+- ...
+- ...
+
 ## Summary
 
-- Retry upload when the connection drops mid-transfer
-- Surface a clearer error when all retries fail
+- ...
+- ...
 
-## Test plan
-
-- [ ] Upload a recording on a throttled connection
-- [ ] Confirm retry succeeds after a brief disconnect
-
-## References
-
-Closes #42
+[continued...]
 EOF
 gh pr create \
   --title "Fix recorder upload retry on slow networks" \
   --base "$TARGET_BRANCH" \
   --body-file "$PR_BODY_FILE"
 ```
-
-**Cursor Cloud:** `ManagePullRequest` with `"action": "create_pr"`, same title and body, `"branch_name"`, `"base_branch"`, and `"draft": false`. Do not use `gh pr create`.
 
 4. Confirm `gh pr view --json isDraft,url,baseRefName` reports `isDraft: false` and the intended target branch.
 5. Return the PR URL.
@@ -215,8 +226,6 @@ gh pr review --comment -b "addressed in the latest commit"
 gh pr review --approve
 gh pr review --request-changes -b "message"
 ```
-
-Cursor Cloud: use `post_comment` when a PR comment is relevant (for example replying after addressing review feedback) or when the user asks. Do not use `gh pr review` for writes.
 
 Verify review feedback against the code before implementing it. Resolve threads only after addressing their concern; use an actual in-thread reply when replying to a discussion.
 

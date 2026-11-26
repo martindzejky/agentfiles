@@ -54,31 +54,43 @@ EPIK-14400 Overlapping user info max-width
 
 Pattern: `{JIRA-TICKET} {Short mr name}` — ticket prefix when known, then a title starting with a capital letter after the ticket, no punctuation.
 
-Derive the name from branch name or commits when the ticket is already in the branch (e.g. `EPIK-14400-max-width-text` → `EPIK-14400 Overlapping user info max-width`).
+Derive the name from branch name or commits when the ticket is already in the branch (e.g. `EPIK-14400-max-width-text` → `EPIK-14400 Overlapping user info max-width`). Otherwise ask the user for the ticket number.
 
 ### Description
 
-Keep it short and concise, bullet points when possible. Start each bullet with a capital letter. Use prose only when the change is large, risky, or needs context that bullets would hide.
+Keep it short and concise, bullet points when possible. Start each bullet with a capital letter. Use prose only when the change is large, risky, or needs context that bullets would hide. Keep the language simple and understandable for the reviewer who might not have the full implementation context.
 
-Default structure:
+Use this template for the structure:
 
 ```markdown
-## Summary
+## Problem
 
-- {What changed}
+- {Describe the problem this MR solves}
 
-## Info
+## Solution
 
-- {Testing details, links}
+- {Summarize the solution the MR proposes, in detail}
 
-## Test plan
+## Verification
 
-- [ ] {How to verify}
+- {Briefly what verification did you run for the MR}
+
+## Links
+
+- {Links to Jira, Figma, other MRs, and other relevant external sources as applicable}
+
+## Test info
+
+- {Testing details, environment, account details, etc. for the reviewer}
+
+## Test scenarios
+
+- [ ] {Testing steps for the reviewer, easy to understand and explicit}
 ```
 
-In the info section, include details for developing or testing the MR. Include info like what API env to use, test user credentials, target URL, etc. Also include links to Figma and similar when relevant (not Jira).
+Test scenarios contains steps for the reviewer. Include all necessary steps and explanations to verify the MR.
 
-Test plan contains steps for the reviewer. Include all necessary steps and explanations to verify the MR.
+Keep the description cumulative and current — it must reflect all commits in the MR as the branch evolves. Update when needed.
 
 ### Preflight
 
@@ -96,7 +108,7 @@ Run before creating the MR. Batch the git commands in parallel where possible.
 2. **Existing MR** — `glab mr view` on the current branch. If an open MR already exists, return its URL instead of creating a duplicate.
 
 3. **Changelog** — check whether the repo has `CHANGELOG.md` at the root.
-   - **If it exists:** ensure the current feature branch already includes a changelog entry for this work (usually under `[Unreleased]`). If it does not, stop and ask the user whether to update it — use the `/changelog` command workflow, then commit before opening the MR.
+   - **If it exists:** ensure the current feature branch already includes a changelog entry for this work (usually under `[Unreleased]`). If it does not, stop and ask the user whether to update it — use the `changelog` skill workflow, then commit separately before opening the MR.
    - **If it does not exist:** skip; do not invent a changelog file.
 
 Do not open the MR until preflight passes: changelog handled (updated + committed, or user explicitly declines), branch state reviewed, and no duplicate MR.
@@ -110,21 +122,17 @@ Do not open the MR until preflight passes: changelog handled (updated + committe
 ```bash
 MR_BODY_FILE=$(mktemp)
 cat > "$MR_BODY_FILE" <<'EOF'
-## Summary
+## Problem
 
-- Change one
-- Change two
+- ...
+- ...
 
-## Info
+## Solution
 
-- Env:
-- User:
-- URL:
-- Figma:
+- ...
+- ...
 
-## Test plan
-
-- [ ] Verify thing
+[continued...]
 EOF
 glab mr create \
   -t "EPIK-1234 Short mr name" \
