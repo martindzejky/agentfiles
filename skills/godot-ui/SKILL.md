@@ -7,6 +7,15 @@ description: Build Control UI — containers, anchors, themes, focus, pause menu
 
 Control layout and scaling. 2-space indent; single quotes; lowercase node names.
 
+## UI components
+
+Compose Godot UI like components in Vue or Svelte. The parent supplies inputs, the component owns its presentation, and signals communicate user intent.
+
+- Extract a `Control` scene with a root script when a UI element has a distinct job and public API, is reused, or is created dynamically. For example, instantiate one `ShopItemRow` per item in a loop. A plain `Label` can be instantiated directly.
+- Expose typed input properties on the root. Assigning `row.item = sword` is enough for the parent. The setter stores the value and updates the child controls when ready. Apply the stored inputs in `_ready()` too, so assignments before child nodes are ready appear on first display.
+- Replace immutable inputs to trigger their setters. For a mutable input, disconnect the previous object's change signal on replacement, subscribe to the new object's signal, and read its current state. Use the same private refresh method for assignment and later changes.
+- Translate internal interactions into signals meaningful to the parent. For example, a buy button's `pressed` handler emits `purchase_requested(item_id)` from the row.
+
 ## Gameplay boundary
 
 Follow [game-composition](../game-composition/SKILL.md) for the UI/simulation boundary. Bind a typed object reference and read its initial public state; signals only report later changes.
