@@ -75,6 +75,9 @@ Present at least:
 - Who owns each important state
 - Signal / call / bus map for the hot paths
 - Which pieces are separate scenes vs kept together
-- Minimum viable slice vs later complexity
+- Smallest useful slice and what can wait
+- For gameplay, where to try it and what to do
+- Expected result and what you want to learn
 
 Get approval via the `brainstorming` skill flow, then implement.
+Play the slice before building systems that depend on it.

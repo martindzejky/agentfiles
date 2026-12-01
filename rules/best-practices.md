@@ -31,7 +31,7 @@ Before finishing:
 
 Learning the codebase:
 
-- Study and plan before implementing; find 3 similar features/components
+- Study and plan before implementing. Use the existing code and docs to answer what you can. Look at nearby examples until the pattern is clear.
 - Follow their patterns and conventions, including tests; reuse libraries/utilities when possible
 - Update plans and checklists as you go
 
