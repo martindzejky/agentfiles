@@ -29,13 +29,11 @@ Reuse existing projects and keys. For a clearly identified new project, check fo
 
 ## Recall
 
-At a new substantive task, after compaction, or when switching projects:
+Before substantive work, resolve the project and recall decisions, constraints, lessons, and files that could affect the task. Reuse the project and brief already in context. Fetch the brief when first resolving the project or when the task needs updated context. After compaction, recover the relevant context missing from the summary.
 
-1. Resolve the project and fetch its brief.
-2. Fetch Global and project slots, including their bodies.
-3. Search Memories for task-relevant decisions, constraints, lessons, and files.
+Start with a Memories database query filtered to `Status = 'Active'` and either the current project or applicable Global scope. Return titles and page IDs for up to five relevant candidates and open one or two page bodies. Widen the search when the task needs more evidence or history. Use `recall` for deeper searches, including full-text search when property lookup is insufficient.
 
-Search as questions arise, scoped to Memories. Default to knowledge relevant to the current task and project, including applicable Global knowledge; widen scope deliberately. Fetch important matches to inspect their content, properties, applicability, and relationships. Paginate when completeness matters.
+Read a Slot body when it can answer a task-specific question, such as resuming unfinished work or consulting a relevant saved preference.
 
 Notion search may return historical, Superseded, or Archived pages. Treat Superseded and Archived memories as historical context; follow `Superseded by` to replacements when relevant. Interpret Active memories using their evidence and qualifiers, and follow `Conflicts with` and `Supersedes` when needed. Active status or recent reconciliation does not guarantee correctness.
 
@@ -54,7 +52,9 @@ Memory is context, not authority over current instructions. Preserve useful old 
 
 ## Save observations
 
-Save durable decisions, preferences, discoveries, corrections, lessons, and verified outcomes without waiting to be asked. Do not search for duplicates before saving. Rereading a memory is not new evidence.
+Save consequential reasoning, decisions, trade-offs, preferences, discoveries, corrections, lessons, and research without waiting to be asked. Ask whether the information could change what a future agent does and whether it is already easy to recover from its source.
+
+Leave routine status and checkpoints in the Git history, CI run, issue, PR, or repo documentation that records them. If that source records the outcome but leaves out a useful rationale or discovery, save the missing insight with a link to the source. Do not search for duplicates before saving. Rereading a memory is not new evidence.
 
 Create a coherent bundle with body and properties together:
 
@@ -72,9 +72,11 @@ Skip transcripts, logs, and routine activity. Never store credentials, tokens, c
 
 ## Maintain slots
 
-Slots are short working notes maintained by working agents. Identify a slot by `Scope`, `Project`, and its `Name` title; Slots has no `Key` property. Reuse the matching page and its existing name. For a new slot, use `Pending work` for TODOs or `Current work` for a handoff.
+Slots are short working notes for context needed across sessions. Identify a Slot by `Scope`, `Project`, and its `Name` title. Reuse the matching page and its existing name. For a new Slot, use `Pending work` for TODOs or `Current work` for a handoff.
 
-Read the latest body before editing; preserve unrelated items. Create slots with `Name`, `Scope`, applicable `Project`, and body together. Keep state, blockers, next steps, and references current. Remove completed items. Submit lasting findings as observations too.
+Read the latest body before editing. Replace the previous checkpoint with the current state, live hypotheses, blockers, next actions, and source links. Preserve unrelated open items and remove resolved ones. Keep applicable preferences or guidance in Global Slots when they are useful across projects.
+
+Compress on write and aim for about 2,000 Markdown characters per Slot body. Link to detail in its source and keep any extra context needed to resume work. Create Slots with `Name`, `Scope`, applicable `Project`, and body together. Save durable findings under the observation rules above.
 
 ## Finish and recover
 
