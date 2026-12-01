@@ -1,6 +1,6 @@
 ---
 name: verification-before-completion
-description: Use when about to claim work is complete, fixed, or passing, or before handing off changes - requires fresh, task-appropriate evidence and checking actual results before making success claims
+description: Use during iteration or before a completion claim to choose checks, reuse evidence that still applies, and verify actual results.
 ---
 
 # Verification Before Completion
@@ -13,16 +13,22 @@ Do not claim work is complete without verification.
 
 ## The Rule
 
-NO COMPLETION CLAIMS WITHOUT FRESH VERIFICATION EVIDENCE
+Make completion claims only when the evidence covers the current result.
 
-If you have not performed the check that supports the claim, do not make the claim. Use commands for tests and builds, and direct inspection or browser interaction where that is what verifies the behavior.
+Use commands for tests and builds, and direct inspection or browser interaction for behavior that requires it.
+
+## During iteration
+
+- Check the changed behavior first. Broaden the check when a failure, a shared dependency, or the impact of a regression warrants it.
+- Reuse a prior result when you can inspect it, it covers the same claim, and the inputs relevant to the check are unchanged. Consider the files, fixtures, configuration, dependencies, and environment the check relies on.
+- If a relevant input changed, or you cannot tell whether the result still applies, rerun the affected check. Follow the project's required gates and any explicit rerun or independent verification requirements.
 
 ## Required Sequence
 
 Before making a completion or success claim:
 
 1. Identify the check that supports the claim.
-2. Run the relevant command or perform the direct check using available tooling.
+2. Find an applicable result or run the relevant check.
 3. Inspect the actual result; for commands, read the output and check the exit code.
 4. Confirm the evidence supports the scope of the claim.
 5. Only then state the result.
@@ -33,9 +39,9 @@ If verification fails, report the real status with evidence.
 
 | Claim              | Required evidence                          | Not enough                        |
 | ------------------ | ------------------------------------------ | --------------------------------- |
-| Tests pass         | Fresh test run with 0 failures             | "Should pass now"                 |
-| Linter clean       | Fresh lint output with 0 errors            | Partial check                     |
-| Build succeeds     | Fresh build exit code 0                    | Passing lint                      |
+| Tests pass         | Applicable test run with 0 failures        | "Should pass now"                 |
+| Linter clean       | Applicable lint output with 0 errors       | Partial check                     |
+| Build succeeds     | Applicable build result with exit code 0   | Passing lint                      |
 | Bug fixed          | Reproduced symptom no longer occurs        | Code changed                      |
 | Regression covered | Verified red-green-pass cycle              | Test written once                 |
 | Task completed     | Verified requirements and current diff     | Assuming implementation is enough |
@@ -45,7 +51,7 @@ If verification fails, report the real status with evidence.
 
 Stop if you are about to:
 
-- say "done", "fixed", "working", or similar without a fresh check
+- say "done", "fixed", "working", or similar without evidence that still applies
 - rely on confidence instead of observed results
 - trust a partial verification for a broader claim
 - move to commit, PR, or handoff without verifying
@@ -55,13 +61,13 @@ Stop if you are about to:
 
 **Tests**
 
-Run the real test command.
+Use the real test command and check that its result applies.
 Read the full result.
 Then say: "Tests pass" only if they actually pass.
 
 **Build**
 
-Run the real build command.
+Use the real build command and check that its result applies.
 Check exit code and errors.
 Then say: "Build passes" only if it exits successfully.
 
@@ -84,17 +90,15 @@ Use the available project and IDE tooling to verify claims:
 
 - run the project's configured verification gates and relevant checks
 - inspect command output directly rather than inferring
-- inspect delegated or generated work and verify the relevant behavior; a reviewer's confidence is not execution evidence
+- inspect delegated or generated work and its actual verification results. Check gaps and validate behavior affected by integration.
 - prefer complete checks over partial evidence when making broad claims
 
 ## Verification limits
 
 A passing check supports only what it covers. If tooling, credentials, or the environment blocks verification, report what was checked, what remains unverified, and why. Do not substitute confidence for missing evidence.
 
-Checks apply to the version inspected. After relevant changes, rerun the affected checks before relying on them again.
-
 ## Bottom Line
 
-Perform the check. Inspect the result. Then state what it establishes.
+Inspect the evidence. Run any missing checks. State what the results establish.
 
 No evidence, no completion claim.

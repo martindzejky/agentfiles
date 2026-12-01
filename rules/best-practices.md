@@ -18,10 +18,15 @@ Engineering rules:
 - Single owner per functionality
 - Avoid premature abstractions
 
+During iteration:
+
+- Start from existing findings and check results. Repeat work when its inputs changed, the evidence is insufficient, or an independent check is required.
+- After each change, start with the smallest check that covers the affected behavior. Broaden checks when failures, shared dependencies, or risk justify it.
+
 Before finishing:
 
 - Run the project's configured validation gates, including formatters/linters and relevant type checks or builds; fix all failures
-- Skip running validation if nothing changed since the last pass
+- Reuse passing results when the project allows it and the inputs relevant to the check are unchanged
 - Self-review changes
 
 Learning the codebase:
