@@ -89,6 +89,7 @@ Use this template for the structure:
 ```
 
 Test scenarios contains steps for the reviewer. Include all necessary steps and explanations to verify the MR.
+Do not mention adding changelog entries in the description.
 
 Keep the description cumulative and current — it must reflect all commits in the MR as the branch evolves. Update when needed.
 
