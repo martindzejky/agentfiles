@@ -27,6 +27,10 @@ A custom decision tree is a future direction, not an implementation I already ha
 
 I try to make individual mechanics independent black boxes too. Each runs in the simulation using its own rules and reports its state through a public API. Mechanics can be composed, with explicit dependencies where needed. Often this boundary comes from the design of the objects and their APIs, without needing a separate system for every mechanic.
 
+When adding a neighboring mechanic, trace the simplest one that already works. Match its level of detail until a playable case calls for more. Give each rule a place you can point to: what makes something eligible, how to choose among eligible options, and who performs the action. For example, a hungry actor can filter available food and pick the most filling item. Add weights or a decision tree when a real choice needs competing priorities. A second kind of food alone only needs another entry.
+
+When an existing loop gains a new setting, identify which decision changes. A delivery to a different destination can carry the destination on the request and reuse assignment and settlement. Split the execution path when the new setting actually changes how work proceeds.
+
 ## Simulation and presentation
 
 Within an object, some components own the logic, state, data, and rules. Above them, presentation components display the result. This is how I think about frontend frameworks too, with data and logic underneath and a visual layer that presents them.

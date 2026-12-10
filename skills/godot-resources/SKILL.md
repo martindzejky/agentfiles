@@ -5,7 +5,7 @@ description: Use Godot Resources for data — sharing vs duplicate, Make Unique,
 
 # Godot Resources
 
-Expand on `godot-scripts-rules` Resources section. Nodes = behaviour/structure; Resources = pure data (`class_name X extends Resource`).
+Expand on `godot-scripts-rules` Resources section. Choose the representation by who authors it, who shares it, and how long it lives.
 
 Related: `godot-components`, `godot-dependency-injection`. After new `class_name` Resources, refresh with `godot-cli`.
 
@@ -55,6 +55,34 @@ See [sharing-vs-unique.md](references/sharing-vs-unique.md).
 
 `duplicate(true)` also copies nested containers and internal subresources, but external Resources can remain shared. Use `duplicate_deep(Resource.DEEP_DUPLICATE_ALL)` only when those external Resources must be private too. `resource_local_to_scene` provides a local resource copy when a packed scene is instantiated. Custom Resources with required `_init()` arguments cannot be duplicated by these methods.
 
+## Definition, runtime instance, and spawn catalog
+
+Keep authored defaults shared when independent game objects use the same content. If each instance accumulates different progress, create a small runtime object for that progress. Duplicating the entire definition is useful when the authored fields themselves need to vary.
+
+```gdscript
+class_name ResearchOrder
+extends RefCounted
+
+signal advanced(points: int)
+
+var topic: ResearchTopic  # shared Resource
+var points: int = 0
+
+func advance(amount: int) -> void:
+  points += amount
+  advanced.emit(points)
+```
+
+The owner creates an order per request and passes the same order to the scheduler and its view. Signals work on a RefCounted. Choose a Node when the instance needs engine callbacks, transforms, or a scene lifetime.
+
+When a scene already references its definition and a menu also needs the spawn or preview scene, place those scene references on a separate catalog entry. The entry points to the definition and the scenes. The placed object's scene binds its own definition, so it also works when instantiated directly. Inspect an existing instance through its definition. This keeps the asset dependency graph acyclic. A definition used only as a table of numbers can stand alone.
+
+For a growing catalog edited entry by entry, give each entry its own asset and store references in the collection. This keeps a balance edit local. A small fixed list can stay on its owner.
+
+## Keep editor feedback and gameplay in agreement
+
+When one authored radius controls both a placement preview and runtime collision, keep the value on its definition. A custom Resource setter can call `emit_changed()` so a tool component requests a redraw after an Inspector edit. Draw the preview from the value. Apply it to an instance-local shape in time for the first runtime reader. Writing into a shared shape changes the effective radius of other instances. Hand-author a shape directly when nothing else needs the value.
+
 ## No logic in Resources
 
 No `_process`, no `get_tree()`, no input, no node queries. Put behaviour on nodes; Resources expose fields (pure data transforms that only touch their own fields are fine).
@@ -63,15 +91,13 @@ No `_process`, no `get_tree()`, no input, no node queries. Put behaviour on node
 
 Do **not** load untrusted `.tres` / `.res` for user save data — they can embed scripts. Use JSON/binary or a safe format for player saves; keep `.tres` for trusted project content.
 
-## Resource vs Node
+## Choose by lifetime
 
-| Aspect    | Resource       | Node                    |
-| --------- | -------------- | ----------------------- |
-| Role      | Data           | Behaviour / tree        |
-| Sharing   | Shared by path | Per instance            |
-| Lifecycle | `_init` only   | `_ready`, process, etc. |
-
-If it needs the scene tree, signals from gameplay, or per-frame work → Node. If it is Inspector data → Resource.
+| Need                                                       | Representation                                          | Owner                                 |
+| ---------------------------------------------------------- | ------------------------------------------------------- | ------------------------------------- |
+| Inspector-authored tuning shared by variants               | Resource                                                | Content author or scene               |
+| Live state or calculation with no tree lifecycle           | RefCounted, or a static function for a pure calculation | The simulation object that creates it |
+| Scene wiring, transforms, input, or engine frame callbacks | Node                                                    | The containing scene                  |
 
 ## Footguns
 

@@ -24,6 +24,33 @@ UI can call the bound object's public methods directly or emit interaction reque
 
 Keep gameplay state transitions out of UI tween callbacks. Presentation may finish later or be interrupted without leaving the object in the wrong state.
 
+## Several views of the same activity
+
+If a roster, map, and detail panel infer the same answer from several simulation owners, compute that answer once in a presentation object. Read public state, key the result by stable entity identity, and notify views when the displayed values change. Define the display precedence explicitly when several sources can describe one entity. A single label bound to one value only needs an ordinary signal handler.
+
+Where multiple changes happen within one tick, request one deferred refresh. An immediate action such as centering on a selected unit must see the current result. The deferred callback can also run after an immediate refresh, so make a clean callback cheap.
+
+```gdscript
+var _dirty := false
+
+func request_refresh() -> void:
+  if _dirty:
+    return
+  _dirty = true
+  _refresh_if_dirty.call_deferred()
+
+func _refresh_if_dirty() -> void:
+  if _dirty:
+    _dirty = false
+    _read_current_activity()
+
+func reveal_selected() -> void:
+  _refresh_if_dirty()
+  _center_on_selected()
+```
+
+For frequently changing lists, update existing controls by entity or action ID. Create or retire rows as membership changes. Rebuilding the whole list on each tick can discard keyboard focus or interrupt a press. If the focused action disappears, move focus to the next available action or back to the panel opener. Check this by consuming the final available item while navigating by keyboard.
+
 ## Controls vs Node2D
 
 `Control` uses anchors + offsets relative to the parent rect. Prefer containers over manual `position`. Put HUD/menus under a `CanvasLayer` so camera transforms do not move them.

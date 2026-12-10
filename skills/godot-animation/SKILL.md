@@ -10,7 +10,7 @@ description: Author Godot animations with AnimationPlayer and AnimationTree, com
 - Prefer `AnimationPlayer` for multi-track clips (frames + hitboxes + SFX + methods). Prefer `AnimatedSprite2D` only for simple frame-only characters.
 - Prefer `AnimationTree` when you need blends or state transitions; keep clips on a sibling `AnimationPlayer`.
 - Prefer lowercase node names: `sprite`, `animation`. Prefer scene-wired `animation_finished` when the connection is static.
-- Prefer Call Method tracks for frame-accurate gameplay (enable hitbox, spawn projectile). Prefer past-tense signals from root scripts (`attack_finished`), not command-style.
+- Use a Call Method track when an authored frame determines the timing of an action. Have the rig report that moment with a signal. Gameplay owns the result.
 
 ## AnimationPlayer vs Tree
 
@@ -51,27 +51,23 @@ animation.queue('idle')
 animation.speed_scale = 1.0
 ```
 
-## Call Method tracks
+## Timing a performed action
 
-In the Animation panel: Add Track → Call Method → pick target → key method name/args at the frame.
+For ongoing movement or posture, let the rig select a loop from public state and data, such as walking while carrying a box. Keep ordinary simulation timing independent of playback. Use a requested one-shot when the action has an authored contact frame, such as a hand pressing a switch.
+
+Key a method on the rig at contact. Have the active state subscribe before starting the clip and disconnect when it exits. The rig can play a sound or squash at that frame. The state decides whether the switch can still be pressed.
 
 ```gdscript
-@export var hitbox_shape: CollisionShape2D
-@export var bullet_scene: PackedScene
-@export var projectile_parent: Node2D
-@export var muzzle: Marker2D
+# Rig. Key report_contact() on the contact frame.
+signal contact_reached
 
-func enable_hitbox() -> void:
-  hitbox_shape.set_deferred('disabled', false)
-
-
-func spawn_projectile() -> void:
-  var bullet := bullet_scene.instantiate() as Node2D
-  bullet.position = projectile_parent.to_local(muzzle.global_position)
-  projectile_parent.add_child(bullet)
+func report_contact() -> void:
+  contact_reached.emit()
 ```
 
-Assign `hitbox_shape` as an exported `CollisionShape2D`. Deferred collision changes are safe when animation callbacks run during physics query flushing.
+For a single contact, guard against applying it twice if the finish callback also serves as a fallback. Cancellation may cut the pose short and must release its subscriptions. For a looping action that needs to land on a natural stop, let the rig finish at an authored stop point and report completion. Changing a shared clip's loop setting affects every actor using it.
+
+Sequence steps with gameplay consequences in the state machine. Reserve clip queues for purely visual sequences. When an actor can simulate offscreen, supply its logical action timing independently so hiding the rig cannot strand the state.
 
 ## AnimatedSprite2D vs Sprite2D + Player
 

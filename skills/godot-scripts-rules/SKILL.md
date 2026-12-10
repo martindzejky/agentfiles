@@ -13,7 +13,7 @@ Write stupidly simple code, not something too smart or complicated. Prefer easy 
 
 Use APIs supported by the project's installed Godot. Check its matching documentation when an API differs from the current stable docs; do not upgrade the project just to use a newer helper.
 
-Build composable, signal-driven Godot gameplay systems with strict type safety. Enforce the "everything is a node" philosophy through correct scene and node composition. Prefer nodes for behaviour and scene structure. Put pure data on Resources/RefCounted, not on nodes. Design signal architectures that decouple systems without losing type safety. Apply static typing to eliminate silent runtime failures.
+Build composable, signal-driven Godot gameplay systems with strict type safety. Use nodes for scene composition, engine callbacks, and behaviour that needs a place in the tree. A calculation over typed inputs can be a static function. Give a tree-independent order, plan, or mutable record a RefCounted lifetime when several consumers need the same instance. Design signal architectures that decouple systems without losing type safety. Apply static typing to eliminate silent runtime failures.
 
 Every variable, function parameter, and return type must be explicitly typed. Use `:=` for inferred types only when the type is unambiguous from the right-hand expression. Use typed arrays (`Array[EnemyData]`, `Array[Node]`) and typed dictionaries (`Dictionary[StringName, ItemData]`) when their contents have known types.
 
@@ -53,6 +53,19 @@ func _process(_delta):
 ```
 
 This does not apply to for loops!
+
+For movement, geometry, and other multi-step calculations, name the values a designer would discuss while tuning them. Distinguish the requested value, the constrained target, and the step applied this frame. Keep the sequence together when each operation explains the next. Extract a helper when it names a separate decision or serves another caller.
+
+```gdscript
+# the caller chooses the opening speed for this mode, in radians per second
+func advance_lid(target_angle: float, speed: float, delta: float) -> bool:
+  var remaining_angle := target_angle - rotation
+  var max_step := speed * delta
+  rotation += clampf(remaining_angle, -max_step, max_step)
+  return is_equal_approx(rotation, target_angle)
+```
+
+Document the meaning of a boolean result, coordinate space, units, or who supplies a tuning value when the signature leaves room for doubt. Explain a clamp or special case through its observable effect, such as stopping a door from swinging past its latch at low frame rates. In a readability-only change, preserve operation order, thresholds, and units.
 
 # Signals
 
@@ -180,7 +193,7 @@ Never hard-code file paths! Instead use `@export var` and assign in scenes.
 
 # Resources for data
 
-Node composition is for behaviour and scene structure, not for pure data. Prefer `class_name X extends Resource` for defs, stats, tables, and tunables. Keep logic on nodes, keep data on resources.
+Node composition is for behaviour and scene structure, not for pure data. Prefer `class_name X extends Resource` for defs, stats, tables, and tunables. Keep scene behaviour on nodes. A runtime model can own mutations and signal its consumers without joining the scene tree.
 
 Loaded resources are cached by path. If an instance needs private mutable state, choose the duplication depth deliberately — see `godot-resources`. Do not write per-instance runtime state into shared definitions.
 
@@ -192,7 +205,7 @@ If you add, rename, or start using a new `class_name`, use the `godot-cli` skill
 
 # Isolation and composition
 
-Follow the "everything is a node" philosophy. Prefer composition over inheritance. Design scenes to be as independently instantiable as possible: no hard assumptions about parent node type or sibling existence. When a scene needs external setup, expose `@export`s / signals for the parent to inject.
+Compose scene objects from nodes and prefer composition over inheritance. Design scenes to be as independently instantiable as possible: no hard assumptions about parent node type or sibling existence. When a scene needs external setup, expose `@export`s / signals for the parent to inject.
 
 Use `_ready()` for initialization that requires the node to be in the scene tree. Disconnect in `_exit_tree()` when a listener should stop receiving events after leaving the tree; Godot disconnects ordinary method connections when the receiver is freed. `CONNECT_ONE_SHOT` limits a connection to one emission. Use `queue_free()` for safe deferred node removal.
 

@@ -38,9 +38,31 @@ func take_damage(amount: int) -> void:
   state_machine.get_current().on_damage_taken(amount)
 ```
 
-Expose state changes for presentation components to observe. Keep animation playback and cleanup in those components; simulation states must still work when presentation is disabled.
+Expose state changes for presentation components to observe. Keep playback inside the rig. Ordinary simulation states should progress with presentation disabled. A state whose action is intentionally timed to a performed gesture can subscribe to the rig's contact or finish signal.
 
 Internal timers for state duration/cooldowns: create in code per `godot-scripts-rules` Timers rule — do not `@export` a Timer for encapsulated timing.
+
+## Naming and sequencing states
+
+Name a state for what the actor is doing. Two operations can have distinct state nodes and share a script if their behaviour differs only by an export or a target. For example, tightening and loosening a bolt can share the same turn-tool behaviour. Separate the scripts when their preconditions, interruption or completion paths diverge. Visuals can select a pose from the state name and carried equipment without inspecting the target's internal phase.
+
+In a stack, push a temporary action that should return to its caller, replace when the previous action is over, and enqueue follow-up work when the current action must finish first. Check the project's stack ordering and when entry and exit hooks run. A deferred transition can leave an outgoing state connected for the rest of the frame.
+
+```gdscript
+# A temporary state listening for the gate it requested to open.
+func enter() -> void:
+  gate.opened.connect(_on_opened)
+  gate.open()
+
+func exit() -> void:
+  gate.opened.disconnect(_on_opened)
+
+func _on_opened() -> void:
+  if is_current():
+    state_machine.pop()
+```
+
+Subscribe before issuing a request that could signal synchronously. If the machine applies stack changes immediately and runs lifecycle hooks later, dispatch updates only to the state whose entry has completed. Check this by interrupting an action in a callback and ticking once before the deferred transition runs.
 
 ## Hierarchical / parallel
 
